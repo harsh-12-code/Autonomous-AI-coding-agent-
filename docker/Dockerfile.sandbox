@@ -1,0 +1,21 @@
+# Hardened, minimal Python execution sandbox image
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+# Install pytest for structured test execution
+RUN pip install --no-cache-dir pytest==8.3.4
+
+# Create unprivileged non-root user and restricted workspace
+RUN groupadd --gid 1000 sandbox \
+    && useradd --uid 1000 --gid sandbox --shell /sbin/nologin --create-home sandboxuser \
+    && mkdir -p /workspace \
+    && chown -R sandboxuser:sandbox /workspace
+
+WORKDIR /workspace
+USER sandboxuser
+
+# Default no-op command; actual commands are supplied per run
+CMD ["python", "--version"]
